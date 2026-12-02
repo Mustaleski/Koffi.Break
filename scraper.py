@@ -26,6 +26,20 @@ TIENDAS = [
     },
 ]
 
+# Palabras que identifican accesorios o productos que NO son bolsas de café
+PALABRAS_BLOQUEADAS = [
+    "molino", "moledor", "cafetera", "prensa francesa", "chemex", "v60",
+    "aeropress", "kalita", "moka", "italiana", "filtro", "filtros",
+    "taza", "tazon", "tazón", "mug", "vaso", "termo", "botella",
+    "gift card", "giftcard", "tarjeta de regalo", "suscripcion", "suscripción",
+    "polera", "poleron", "polerón", "gorro", "jockey", "tote", "bolso",
+    "taller", "curso", "cata", "libro", "revista", "balanza", "pesa",
+    "hervidor", "kettle", "tamper", "jarra", "pitcher", "espumador",
+    "cepillo", "limpiador", "descalcificador", "syrup", "jarabe",
+    "matcha", "infusion", "infusión", "chai", "té ", "te verde", "te negro",
+    "cacao", "galleta", "alfajor", "brownie", "dripper", "server", "portafiltro",
+]
+
 
 def crear_tabla_si_no_existe(cursor):
     cursor.execute("""
@@ -41,6 +55,24 @@ def crear_tabla_si_no_existe(cursor):
             fecha TEXT
         )
     """)
+
+
+def es_cafe_valido(producto, variante, gramos, precio):
+    """Descarta accesorios, gift cards y pesos irreales para bolsas de café."""
+    if precio <= 0 or gramos < 100 or gramos > 5000:
+        return False
+
+    texto_revisar = " ".join([
+        str(producto.get("title", "")),
+        str(producto.get("product_type", "")),
+        str(variante.get("title", "")),
+    ]).lower()
+
+    for palabra in PALABRAS_BLOQUEADAS:
+        if re.search(rf"\b{re.escape(palabra.strip())}\b", texto_revisar):
+            return False
+
+    return True
 
 
 def obtener_gramos(variante, titulo_producto):
@@ -99,7 +131,6 @@ def descargar_productos_shopify(url_tienda):
 
     dominio = f"{parsed.scheme}://{parsed.netloc}"
 
-    # Si pegaron una colección específica la prueba primero; si no, lee todo el catálogo
     rutas_a_probar = []
     if parsed.path and parsed.path != "/":
         rutas_a_probar.append(f"{url_limpia}/products.json?limit=250")
@@ -129,8 +160,15 @@ def guardar_productos_tienda(cursor, nombre_tienda, productos, dominio, fecha_ho
         url_producto = f"{dominio}/products/{producto['handle']}"
 
         for variante in producto.get("variants", []):
-            precio = int(float(variante["price"]))
+            try:
+                precio = int(float(variante["price"]))
+            except (TypeError, ValueError):
+                continue
+
             gramos = obtener_gramos(variante, producto["title"])
+            if not es_cafe_valido(producto, variante, gramos, precio):
+                continue
+
             disponible = 1 if variante.get("available") else 0
             imagen_url = obtener_imagen(producto, variante)
 
@@ -160,7 +198,6 @@ def agregar_tienda(nombre_personalizado, url_tienda):
     if error:
         return False, error, ""
 
-    # Si el usuario dejó el nombre vacío, lo saca automáticamente del dominio
     nombre_limpio = nombre_personalizado.strip()
     if not nombre_limpio:
         host = urlparse(dominio).netloc.replace("www.", "")
@@ -170,14 +207,12 @@ def agregar_tienda(nombre_personalizado, url_tienda):
     cursor = conexion.cursor()
     crear_tabla_si_no_existe(cursor)
 
-    # Evita duplicar si vuelven a pegar la misma tienda
     cursor.execute("DELETE FROM cafes WHERE tienda = ?", (nombre_limpio,))
 
     fecha_hoy = datetime.now().strftime("%Y-%m-%d %H:%M")
     vistos = set()
-    guardados = guardar_productos_tienda(cursor, nombre_limpio, productos, dominio, fecha_hoy, vistos)
+    guardar_productos_tienda(cursor, nombre_limpio, productos, dominio, fecha_hoy, vistos)
 
-    # Verifica que al menos haya cafés disponibles con peso válido en gramos
     cursor.execute(
         "SELECT COUNT(*) FROM cafes WHERE tienda = ? AND disponible = 1 AND gramos > 0",
         (nombre_limpio,),
@@ -188,7 +223,7 @@ def agregar_tienda(nombre_personalizado, url_tienda):
         cursor.execute("DELETE FROM cafes WHERE tienda = ?", (nombre_limpio,))
         conexion.commit()
         conexion.close()
-        return False, f"Se encontraron productos en {nombre_limpio}, pero ninguno tiene stock y peso en gramos visible.", ""
+        return False, f"Se leyó {nombre_limpio}, pero no se encontraron bolsas de café con stock y peso en gramos visible.", ""
 
     conexion.commit()
     conexion.close()

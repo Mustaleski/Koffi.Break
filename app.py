@@ -11,12 +11,13 @@ st.set_page_config(
     layout="wide",
 )
 
+GRAMOS_POR_TAZA = 18
+
 # --- PALETA ARTESANAL LUMINOSA: CREMA, TERRACOTA Y SALVIA ---
 st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-    /* Fondo papel crema cálido y tinta espresso */
     .stApp {
         background-color: #F7F3EB;
         color: #241E1A;
@@ -30,48 +31,25 @@ st.markdown("""
     .block-container {
         max-width: 1120px;
         padding-top: 2rem;
-        padding-bottom: 3rem;
-    }
-
-    /* Forzar textos legibles sobre fondo claro (incluso con modo oscuro activo) */
-    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
-    .stApp p, .stApp label, .stApp .stMarkdown {
-        color: #241E1A;
+        padding-bottom: 2.5rem;
     }
 
     div[data-testid="stCaptionContainer"] p {
         color: #6B5E54 !important;
     }
 
-    /* Barra lateral color lino suave */
     section[data-testid="stSidebar"] {
         background-color: #EFE9DD;
         border-right: 1px solid rgba(36, 30, 26, 0.1);
     }
-    section[data-testid="stSidebar"] h1,
-    section[data-testid="stSidebar"] h2,
-    section[data-testid="stSidebar"] h3,
-    section[data-testid="stSidebar"] p,
-    section[data-testid="stSidebar"] label,
-    section[data-testid="stSidebar"] span {
-        color: #241E1A;
-    }
 
-    /* Campos de texto y selectores cálidos */
     div[data-baseweb="input"] > div,
     div[data-baseweb="select"] > div {
         background-color: #FCF9F4 !important;
         border: 1px solid rgba(36, 30, 26, 0.18) !important;
         border-radius: 10px !important;
-        color: #241E1A !important;
     }
-    div[data-baseweb="input"] input {
-        color: #241E1A !important;
-    }
-    div[data-baseweb="input"] input::placeholder {
-        color: #8C7E72 !important;
-    }
-    /* Etiquetas dentro del multiselect en verde salvia */
+
     span[data-baseweb="tag"] {
         background-color: #4F6F52 !important;
         color: #FCF9F4 !important;
@@ -87,7 +65,7 @@ st.markdown("""
         border: 1px solid rgba(36, 30, 26, 0.1);
         border-radius: 18px;
         padding: 1.8rem 2rem;
-        margin-bottom: 1.6rem;
+        margin-bottom: 1.2rem;
     }
     .editorial-kicker {
         display: inline-block;
@@ -114,6 +92,13 @@ st.markdown("""
         font-size: 1rem;
         margin-top: 0.55rem;
         margin-bottom: 0;
+    }
+
+    /* Acordeones (tutorial) */
+    details[data-testid="stExpander"] {
+        background-color: #FCF9F4 !important;
+        border: 1px solid rgba(36, 30, 26, 0.12) !important;
+        border-radius: 12px !important;
     }
 
     /* Tarjetas métricas (KPIs) */
@@ -203,13 +188,23 @@ st.markdown("""
         color: #C45B38;
         margin-top: 0.2rem;
     }
+    .price-cup {
+        display: inline-block;
+        background-color: rgba(196, 91, 56, 0.1);
+        color: #8F3E22;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 3px 9px;
+        border-radius: 8px;
+        margin: 0.3rem 0 0.35rem 0;
+    }
     .price-bag {
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         color: #6B5E54;
         margin-bottom: 0.65rem;
     }
 
-    /* Botones en terracota y espresso */
+    /* Botones */
     div[data-testid="stLinkButton"] a,
     .stButton > button,
     div[data-testid="stFormSubmitButton"] > button {
@@ -235,30 +230,18 @@ st.markdown("""
         color: #FCF9F4 !important;
     }
 
-    /* Pestañas */
-    button[data-baseweb="tab"] {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-weight: 600;
-        color: #6B5E54 !important;
-    }
-    button[data-baseweb="tab"][aria-selected="true"] {
-        color: #C45B38 !important;
-    }
-    div[data-baseweb="tab-highlight"] {
-        background-color: #C45B38 !important;
-    }
-
-    /* Alertas suaves */
-    div[data-testid="stAlert"] {
-        background-color: #EFE9DD !important;
-        color: #241E1A !important;
-        border: 1px solid rgba(36, 30, 26, 0.12) !important;
-        border-radius: 12px !important;
+    /* Pie de página */
+    .footer-box {
+        margin-top: 3rem;
+        padding-top: 1.4rem;
+        border-top: 1px solid rgba(36, 30, 26, 0.12);
+        text-align: center;
+        color: #7A6C61;
+        font-size: 0.82rem;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# Memoria de sesión para recordar las tiendas agregadas en vivo
 if "tiendas_extra" not in st.session_state:
     st.session_state["tiendas_extra"] = []
 
@@ -271,9 +254,23 @@ st.markdown("""
 <div class="editorial-header">
     <div class="editorial-kicker">☕ Café de Especialidad · Chile</div>
     <h1 class="editorial-title">Koffi Break</h1>
-    <p class="editorial-sub">Compara el valor real por kilogramo entre tostadurías independientes y suma tus favoritas al instante.</p>
+    <p class="editorial-sub">Compara el valor real por kilogramo y por taza entre tostadurías independientes, y suma tus tiendas favoritas al instante.</p>
 </div>
 """, unsafe_allow_html=True)
+
+# --- MINI TUTORIAL EN PANTALLA PRINCIPAL (VISIBLE EN CELULAR Y PC) ---
+with st.expander("📖 ¿Cómo sumar tu tostaduría favorita para compararla?"):
+    col_t1, col_t2, col_t3 = st.columns(3, gap="medium")
+    with col_t1:
+        st.markdown("**1. Abre la tienda**")
+        st.caption("Entra en tu navegador a la tostaduría que quieras comparar y navega hasta su sección de **cafés en grano o molidos**.")
+    with col_t2:
+        st.markdown("**2. Copia el enlace**")
+        st.caption("Copia la dirección de arriba (ej: `https://blackdrop.cl/collections/cafe` o `https://outletdelcafe.cl`).")
+    with col_t3:
+        st.markdown("**3. Pégalo en el menú**")
+        st.caption("Abre la barra lateral izquierda (flecha **`>`** si estás en celular), pega el link en **Sumar tostaduría** y presiona **Agregar**.")
+    st.caption("ℹ️ Compatible con tiendas hechas en **Shopify** (la mayoría de las tostadurías de especialidad). Koffi Break filtra automáticamente cafeteras, filtros y tazas para dejar solo café.")
 
 # Lectura desde SQLite con Pandas
 conexion = sqlite3.connect("cafes.db")
@@ -284,6 +281,8 @@ ultima_fecha = df["fecha"].max() if not df.empty else None
 
 df = df[(df["disponible"] == 1) & (df["gramos"] > 0)].copy()
 df["precio_kilo"] = (df["precio"] * 1000 / df["gramos"]).round().astype(int)
+df["precio_taza"] = (df["precio_kilo"] * GRAMOS_POR_TAZA / 1000).round().astype(int)
+df["tazas_bolsa"] = (df["gramos"] // GRAMOS_POR_TAZA).astype(int)
 
 tiendas_disponibles = sorted(df["tienda"].unique().tolist())
 
@@ -310,8 +309,19 @@ with st.sidebar:
     st.markdown("### ➕ Sumar tostaduría")
     st.caption("Pega el link de una tienda Shopify para integrarla al instante.")
 
+    with st.expander("❓ Ver guía rápida"):
+        st.markdown("""
+        1. Abre la sección de **café** de la tostaduría.
+        2. Copia la URL de arriba y pégala abajo.
+        3. Presiona **Agregar al catálogo**.
+
+        **Ejemplos válidos:**
+        - `https://blackdrop.cl/collections/cafe`
+        - `https://outletdelcafe.cl`
+        """)
+
     with st.form("form_agregar_tienda", clear_on_submit=True):
-        url_nueva = st.text_input("Enlace web:", placeholder="https://tostaduria.cl")
+        url_nueva = st.text_input("Enlace web:", placeholder="https://tostaduria.cl/collections/cafe")
         nombre_nuevo = st.text_input("Nombre (opcional):", placeholder="Ej: Black Drop")
         enviar = st.form_submit_button("Agregar al catálogo", use_container_width=True)
 
@@ -319,7 +329,7 @@ with st.sidebar:
             if not url_nueva.strip():
                 st.warning("Pega primero el enlace de la tienda.")
             else:
-                with st.spinner("Leyendo catálogo..."):
+                with st.spinner("Leyendo catálogo y filtrando accesorios..."):
                     ok, mensaje, nombre_guardado = agregar_tienda(nombre_nuevo, url_nueva)
                 if ok:
                     st.session_state["tiendas_extra"].append(
@@ -358,7 +368,9 @@ df_filtrado = df[
 if not df_filtrado.empty:
     mejor_fila = df_filtrado.iloc[0]
     mejor_kilo_fmt = f"${int(mejor_fila['precio_kilo']):,}".replace(",", ".")
+    mejor_taza_fmt = f"${int(mejor_fila['precio_taza']):,}".replace(",", ".")
     prom_kilo_fmt = f"${int(round(df_filtrado['precio_kilo'].mean())):,}".replace(",", ".")
+    prom_taza_fmt = f"${int(round(df_filtrado['precio_taza'].mean())):,}".replace(",", ".")
 
     c1, c2, c3 = st.columns(3, gap="medium")
     with c1:
@@ -366,7 +378,7 @@ if not df_filtrado.empty:
         <div class="kpi-card">
             <div class="kpi-label">Mejor valor / kg</div>
             <div class="kpi-value">{mejor_kilo_fmt}</div>
-            <div class="kpi-detail">{mejor_fila['tienda']} · {mejor_fila['nombre']}</div>
+            <div class="kpi-detail">☕ ~{mejor_taza_fmt}/taza · {mejor_fila['tienda']}</div>
         </div>
         """, unsafe_allow_html=True)
     with c2:
@@ -374,15 +386,15 @@ if not df_filtrado.empty:
         <div class="kpi-card">
             <div class="kpi-label">Promedio mercado / kg</div>
             <div class="kpi-value">{prom_kilo_fmt}</div>
-            <div class="kpi-detail">Entre {len(tiendas_elegidas)} tostaduría(s)</div>
+            <div class="kpi-detail">☕ ~{prom_taza_fmt}/taza en {len(tiendas_elegidas)} tienda(s)</div>
         </div>
         """, unsafe_allow_html=True)
     with c3:
         st.markdown(f"""
         <div class="kpi-card">
-            <div class="kpi-label">Granos disponibles</div>
+            <div class="kpi-label">Granos en stock</div>
             <div class="kpi-value">{len(df_filtrado)}</div>
-            <div class="kpi-detail">Ordenados de menor a mayor valor/kg</div>
+            <div class="kpi-detail">Referencia: dosis estándar de {GRAMOS_POR_TAZA}g/taza</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -433,13 +445,20 @@ with tab_catalogo:
                                 )
 
                                 kilo_fmt = f"${int(fila['precio_kilo']):,}".replace(",", ".")
+                                taza_fmt = f"${int(fila['precio_taza']):,}".replace(",", ".")
                                 precio_fmt = f"${int(fila['precio']):,}".replace(",", ".")
+                                tazas_txt = f"{int(fila['tazas_bolsa'])} tazas"
+
                                 st.markdown(
                                     f'<div class="price-kilo">{kilo_fmt} <span style="font-size:0.8rem;font-weight:500;color:#6B5E54;">/ kg</span></div>',
                                     unsafe_allow_html=True,
                                 )
                                 st.markdown(
-                                    f'<div class="price-bag">Bolsa {fila["gramos"]}g: {precio_fmt}</div>',
+                                    f'<div class="price-cup">☕ ~{taza_fmt} / taza ({GRAMOS_POR_TAZA}g)</div>',
+                                    unsafe_allow_html=True,
+                                )
+                                st.markdown(
+                                    f'<div class="price-bag">Bolsa {fila["gramos"]}g: {precio_fmt} · rinde ~{tazas_txt}</div>',
                                     unsafe_allow_html=True,
                                 )
                                 st.link_button("Ver en tienda ↗", fila["url"], use_container_width=True)
@@ -455,6 +474,7 @@ with tab_stats:
                 minimo=("precio_kilo", "min"),
                 promedio=("precio_kilo", "mean"),
                 maximo=("precio_kilo", "max"),
+                taza_prom=("precio_taza", "mean"),
             )
             .sort_values("promedio", ascending=True)
         )
@@ -506,7 +526,7 @@ with tab_stats:
 
         st.markdown("#### Resumen comparativo")
         tabla_mostrar = resumen.copy()
-        for col in ["minimo", "promedio", "maximo"]:
+        for col in ["minimo", "promedio", "maximo", "taza_prom"]:
             tabla_mostrar[col] = tabla_mostrar[col].map(
                 lambda x: f"${int(round(x)):,}".replace(",", ".")
             )
@@ -516,5 +536,15 @@ with tab_stats:
             "Más barato / kg",
             "Promedio / kg",
             "Más caro / kg",
+            f"Promedio / taza ({GRAMOS_POR_TAZA}g)",
         ]
         st.dataframe(tabla_mostrar, hide_index=True, use_container_width=True)
+
+# --- PIE DE PÁGINA ---
+fecha_pie = f" · Última sincronización: {ultima_fecha}" if ultima_fecha else ""
+st.markdown(f"""
+<div class="footer-box">
+    <strong>Koffi Break</strong> · Comparador independiente de café de especialidad en Chile{fecha_pie}<br>
+    Los precios son referenciales y se obtienen directamente desde los catálogos públicos de cada tostaduría. Cálculo por taza basado en una dosis estándar de {GRAMOS_POR_TAZA}g.
+</div>
+""", unsafe_allow_html=True)
