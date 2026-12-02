@@ -73,6 +73,37 @@ df_filtrado = df[
 # --- DOS PESTAÑAS: CATÁLOGO Y COMPARACIÓN ---
 tab_catalogo, tab_stats = st.tabs(["☕ Catálogo", "📊 Comparación entre tiendas"])
 
+with tab_catalogo:
+    if df_filtrado.empty:
+        st.info("No se encontraron cafés con los filtros actuales.")
+    else:
+        st.caption(f"Mostrando {len(df_filtrado)} cafés ordenados del más barato al más caro por kilo")
+
+        for _, fila in df_filtrado.iterrows():
+            with st.container(border=True):
+                col_img, col_info, col_precio = st.columns([1.2, 3, 1.5])
+
+                with col_img:
+                    img_url = str(fila["imagen"] or "").strip()
+                    if img_url.startswith("//"):
+                        img_url = "https:" + img_url
+
+                    if img_url.startswith("http"):
+                        st.image(img_url, width=110)
+                    else:
+                        st.markdown("## ☕")
+
+                with col_info:
+                    st.markdown(f"**{fila['nombre']}**")
+                    st.caption(f"🏪 {fila['tienda']} · ⚖️ {fila['gramos']} g")
+                    st.link_button("Ver en tienda", fila["url"])
+
+                with col_precio:
+                    kilo_fmt = f"${int(fila['precio_kilo']):,}".replace(",", ".")
+                    precio_fmt = f"${int(fila['precio']):,}".replace(",", ".")
+                    st.markdown(f"**{kilo_fmt} / kg**")
+                    st.caption(f"Bolsa: {precio_fmt}")
+
 with tab_stats:
     if df_filtrado.empty:
         st.info("No hay cafés con los filtros actuales para comparar.")
