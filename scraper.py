@@ -43,6 +43,33 @@ def obtener_gramos(variante, titulo_producto):
     return int(gramos) if gramos and gramos > 0 else 0
 
 
+def obtener_imagen(producto, variante):
+    """Busca la foto en la variante o en el producto y asegura que tenga https://"""
+    url = ""
+
+    feat = variante.get("featured_image")
+    if isinstance(feat, dict) and feat.get("src"):
+        url = feat["src"]
+
+    if not url:
+        imagenes = producto.get("images") or []
+        if imagenes and isinstance(imagenes[0], dict):
+            url = imagenes[0].get("src", "")
+
+    if not url:
+        img_principal = producto.get("image")
+        if isinstance(img_principal, dict):
+            url = img_principal.get("src", "")
+
+    url = str(url or "").strip()
+    if url.startswith("//"):
+        url = "https:" + url
+    elif url.startswith("http://"):
+        url = "https://" + url[7:]
+
+    return url
+
+
 def actualizar_base_datos():
     conexion = sqlite3.connect("cafes.db")
     cursor = conexion.cursor()
@@ -76,7 +103,11 @@ def actualizar_base_datos():
 
         print(f"Buscando cafés en {nombre_tienda} ({url_limpia})...")
         try:
-            respuesta = requests.get(url_json, timeout=15)
+            respuesta = requests.get(
+                url_json,
+                headers={"User-Agent": "Mozilla/5.0"},
+                timeout=15,
+            )
             respuesta.raise_for_status()
             productos = respuesta.json().get("products", [])
         except Exception as error:
@@ -84,14 +115,13 @@ def actualizar_base_datos():
             continue
 
         for producto in productos:
-            imagenes = producto.get("images", [])
-            imagen_url = imagenes[0]["src"] if imagenes else ""
             url_producto = f"{dominio}/products/{producto['handle']}"
 
             for variante in producto.get("variants", []):
                 precio = int(float(variante["price"]))
                 gramos = obtener_gramos(variante, producto["title"])
                 disponible = 1 if variante.get("available") else 0
+                imagen_url = obtener_imagen(producto, variante)
 
                 # Evita repetir moliendas al mismo precio o cafés que estén en 2 categorías
                 clave = (nombre_tienda, url_producto, precio, gramos, disponible)
