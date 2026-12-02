@@ -1,6 +1,15 @@
 import re
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+
+def obtener_hora_chile():
+    try:
+        zona = ZoneInfo("America/Santiago")
+    except Exception:
+        zona = timezone(timedelta(hours=-3))
+    return datetime.now(zona).strftime("%Y-%m-%d %H:%M")
 from urllib.parse import urlparse
 import requests
 
@@ -209,7 +218,7 @@ def agregar_tienda(nombre_personalizado, url_tienda):
 
     cursor.execute("DELETE FROM cafes WHERE tienda = ?", (nombre_limpio,))
 
-    fecha_hoy = datetime.now().strftime("%Y-%m-%d %H:%M")
+    fecha_hoy = obtener_hora_chile()
     vistos = set()
     guardar_productos_tienda(cursor, nombre_limpio, productos, dominio, fecha_hoy, vistos)
 
@@ -237,7 +246,7 @@ def actualizar_base_datos(tiendas_extra=None):
     cursor.execute("DROP TABLE IF EXISTS cafes")
     crear_tabla_si_no_existe(cursor)
 
-    fecha_hoy = datetime.now().strftime("%Y-%m-%d %H:%M")
+    fecha_hoy = obtener_hora_chile()
     total_guardados = 0
     vistos = set()
 
