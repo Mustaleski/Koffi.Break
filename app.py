@@ -11,15 +11,15 @@ st.set_page_config(
     layout="wide",
 )
 
-# --- ESTÉTICA EDITORIAL DARK & COFFEE (INSPIRADA EN BLACK DROP) ---
+# --- PALETA ARTESANAL LUMINOSA: CREMA, TERRACOTA Y SALVIA ---
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 
-    /* Fondo principal negro espresso mate y tipografía limpia */
+    /* Fondo papel crema cálido y tinta espresso */
     .stApp {
-        background-color: #0D0C0B;
-        color: #F4EFEA;
+        background-color: #F7F3EB;
+        color: #241E1A;
         font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
@@ -33,151 +33,227 @@ st.markdown("""
         padding-bottom: 3rem;
     }
 
-    /* Barra lateral */
-    section[data-testid="stSidebar"] {
-        background-color: #13110F;
-        border-right: 1px solid rgba(244, 239, 234, 0.08);
+    /* Forzar textos legibles sobre fondo claro (incluso con modo oscuro activo) */
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+    .stApp p, .stApp label, .stApp .stMarkdown {
+        color: #241E1A;
     }
 
-    /* Cabecera editorial */
+    div[data-testid="stCaptionContainer"] p {
+        color: #6B5E54 !important;
+    }
+
+    /* Barra lateral color lino suave */
+    section[data-testid="stSidebar"] {
+        background-color: #EFE9DD;
+        border-right: 1px solid rgba(36, 30, 26, 0.1);
+    }
+    section[data-testid="stSidebar"] h1,
+    section[data-testid="stSidebar"] h2,
+    section[data-testid="stSidebar"] h3,
+    section[data-testid="stSidebar"] p,
+    section[data-testid="stSidebar"] label,
+    section[data-testid="stSidebar"] span {
+        color: #241E1A;
+    }
+
+    /* Campos de texto y selectores cálidos */
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="select"] > div {
+        background-color: #FCF9F4 !important;
+        border: 1px solid rgba(36, 30, 26, 0.18) !important;
+        border-radius: 10px !important;
+        color: #241E1A !important;
+    }
+    div[data-baseweb="input"] input {
+        color: #241E1A !important;
+    }
+    div[data-baseweb="input"] input::placeholder {
+        color: #8C7E72 !important;
+    }
+    /* Etiquetas dentro del multiselect en verde salvia */
+    span[data-baseweb="tag"] {
+        background-color: #4F6F52 !important;
+        color: #FCF9F4 !important;
+        border-radius: 6px !important;
+    }
+    span[data-baseweb="tag"] span {
+        color: #FCF9F4 !important;
+    }
+
+    /* Cabecera orgánica */
     .editorial-header {
-        border-bottom: 1px solid rgba(244, 239, 234, 0.12);
-        padding-bottom: 1.5rem;
+        background: linear-gradient(135deg, #FCF9F4 0%, #F1E9DC 100%);
+        border: 1px solid rgba(36, 30, 26, 0.1);
+        border-radius: 18px;
+        padding: 1.8rem 2rem;
         margin-bottom: 1.6rem;
     }
     .editorial-kicker {
-        font-size: 0.75rem;
-        letter-spacing: 2.5px;
+        display: inline-block;
+        font-size: 0.72rem;
+        letter-spacing: 2px;
         text-transform: uppercase;
-        color: #C89D66;
-        font-weight: 600;
-        margin-bottom: 0.4rem;
+        color: #4F6F52;
+        background-color: rgba(79, 111, 82, 0.12);
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-weight: 700;
+        margin-bottom: 0.7rem;
     }
     .editorial-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 2.8rem;
+        font-family: 'Fraunces', serif;
+        font-size: 2.75rem;
         font-weight: 700;
-        color: #F4EFEA;
-        line-height: 1.1;
+        color: #241E1A !important;
+        line-height: 1.08;
         margin: 0;
     }
     .editorial-sub {
-        color: rgba(244, 239, 234, 0.68);
-        font-size: 0.98rem;
+        color: #5C5047 !important;
+        font-size: 1rem;
         margin-top: 0.55rem;
         margin-bottom: 0;
     }
 
     /* Tarjetas métricas (KPIs) */
     .kpi-card {
-        background-color: #151311;
-        border: 1px solid rgba(244, 239, 234, 0.09);
-        border-radius: 12px;
-        padding: 1.1rem 1.2rem;
-        transition: border-color 0.2s ease;
+        background-color: #FCF9F4;
+        border: 1px solid rgba(36, 30, 26, 0.1);
+        border-radius: 14px;
+        padding: 1.15rem 1.25rem;
+        box-shadow: 0 2px 10px rgba(36, 30, 26, 0.03);
+        transition: border-color 0.2s ease, transform 0.2s ease;
     }
     .kpi-card:hover {
-        border-color: rgba(200, 157, 102, 0.45);
+        border-color: rgba(196, 91, 56, 0.45);
+        transform: translateY(-2px);
     }
     .kpi-label {
         font-size: 0.72rem;
         text-transform: uppercase;
-        letter-spacing: 1.4px;
-        color: rgba(244, 239, 234, 0.55);
+        letter-spacing: 1.3px;
+        color: #7A6C61;
+        font-weight: 600;
         margin-bottom: 0.35rem;
     }
     .kpi-value {
-        font-family: 'Playfair Display', serif;
-        font-size: 1.75rem;
+        font-family: 'Fraunces', serif;
+        font-size: 1.8rem;
         font-weight: 700;
-        color: #C89D66;
+        color: #C45B38;
         line-height: 1.15;
     }
     .kpi-detail {
-        font-size: 0.8rem;
-        color: rgba(244, 239, 234, 0.72);
+        font-size: 0.82rem;
+        color: #5C5047;
         margin-top: 0.3rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    /* Tarjetas de café en el catálogo */
+    /* Tarjetas de café */
     div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #151311;
-        border: 1px solid rgba(244, 239, 234, 0.09) !important;
-        border-radius: 14px !important;
-        padding: 0.35rem;
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        background-color: #FCF9F4;
+        border: 1px solid rgba(36, 30, 26, 0.11) !important;
+        border-radius: 16px !important;
+        padding: 0.4rem;
+        box-shadow: 0 3px 12px rgba(36, 30, 26, 0.04);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-        border-color: rgba(200, 157, 102, 0.5) !important;
+        border-color: #C45B38 !important;
+        box-shadow: 0 8px 20px rgba(196, 91, 56, 0.1);
         transform: translateY(-2px);
     }
 
     .roaster-tag {
         font-size: 0.72rem;
-        letter-spacing: 1.5px;
+        letter-spacing: 1.4px;
         text-transform: uppercase;
-        color: #C89D66;
-        font-weight: 600;
-        margin-bottom: 0.2rem;
+        color: #4F6F52;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
     }
     .coffee-name {
-        font-family: 'Playfair Display', serif;
+        font-family: 'Fraunces', serif;
         font-size: 1.15rem;
         font-weight: 600;
-        color: #F4EFEA;
+        color: #241E1A;
         line-height: 1.3;
         margin-bottom: 0.45rem;
     }
     .badge-best {
         display: inline-block;
-        background: rgba(200, 157, 102, 0.14);
-        color: #E3BA83;
-        border: 1px solid rgba(200, 157, 102, 0.4);
+        background-color: rgba(79, 111, 82, 0.14);
+        color: #38543B;
+        border: 1px solid rgba(79, 111, 82, 0.35);
         font-size: 0.68rem;
         letter-spacing: 0.8px;
         text-transform: uppercase;
         font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 4px;
+        padding: 2px 9px;
+        border-radius: 999px;
         margin-bottom: 0.45rem;
     }
     .price-kilo {
-        font-size: 1.25rem;
+        font-size: 1.28rem;
         font-weight: 700;
-        color: #F4EFEA;
+        color: #C45B38;
         margin-top: 0.2rem;
     }
     .price-bag {
         font-size: 0.82rem;
-        color: rgba(244, 239, 234, 0.58);
+        color: #6B5E54;
         margin-bottom: 0.65rem;
     }
 
-    /* Botones minimalistas */
-    div[data-testid="stLinkButton"] a, .stButton > button {
-        background-color: transparent !important;
-        color: #F4EFEA !important;
-        border: 1px solid rgba(200, 157, 102, 0.45) !important;
-        border-radius: 8px !important;
-        font-size: 0.82rem !important;
+    /* Botones en terracota y espresso */
+    div[data-testid="stLinkButton"] a,
+    .stButton > button,
+    div[data-testid="stFormSubmitButton"] > button {
+        background-color: #FCF9F4 !important;
+        color: #241E1A !important;
+        border: 1.5px solid #C45B38 !important;
+        border-radius: 10px !important;
+        font-size: 0.83rem !important;
         font-weight: 600 !important;
-        letter-spacing: 0.4px;
+        letter-spacing: 0.3px;
         transition: all 0.2s ease !important;
     }
-    div[data-testid="stLinkButton"] a:hover, .stButton > button:hover {
-        background-color: #C89D66 !important;
-        color: #0D0C0B !important;
-        border-color: #C89D66 !important;
+    div[data-testid="stLinkButton"] a:hover,
+    .stButton > button:hover,
+    div[data-testid="stFormSubmitButton"] > button:hover {
+        background-color: #C45B38 !important;
+        color: #FCF9F4 !important;
+        border-color: #C45B38 !important;
+    }
+    div[data-testid="stLinkButton"] a:hover p,
+    .stButton > button:hover p,
+    div[data-testid="stFormSubmitButton"] > button:hover p {
+        color: #FCF9F4 !important;
     }
 
-    /* Pestañas limpias */
+    /* Pestañas */
     button[data-baseweb="tab"] {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 600;
-        letter-spacing: 0.5px;
+        color: #6B5E54 !important;
+    }
+    button[data-baseweb="tab"][aria-selected="true"] {
+        color: #C45B38 !important;
+    }
+    div[data-baseweb="tab-highlight"] {
+        background-color: #C45B38 !important;
+    }
+
+    /* Alertas suaves */
+    div[data-testid="stAlert"] {
+        background-color: #EFE9DD !important;
+        color: #241E1A !important;
+        border: 1px solid rgba(36, 30, 26, 0.12) !important;
+        border-radius: 12px !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -190,12 +266,12 @@ if not os.path.exists("cafes.db"):
     with st.spinner("Cargando selección de cafés..."):
         actualizar_base_datos(st.session_state["tiendas_extra"])
 
-# --- ENCABEZADO EDITORIAL ---
+# --- ENCABEZADO ARTESANAL ---
 st.markdown("""
 <div class="editorial-header">
-    <div class="editorial-kicker">Specialty Coffee Index · Chile</div>
-    <h1 class="editorial-title">Koffi Break.</h1>
-    <p class="editorial-sub">Compara el valor real por kilogramo entre tostadurías de especialidad y descubre tu próximo grano.</p>
+    <div class="editorial-kicker">☕ Café de Especialidad · Chile</div>
+    <h1 class="editorial-title">Koffi Break</h1>
+    <p class="editorial-sub">Compara el valor real por kilogramo entre tostadurías independientes y suma tus favoritas al instante.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -216,7 +292,7 @@ techo_slider = max(80000, ((max_real // 10000) + 1) * 10000)
 
 # --- BARRA LATERAL ---
 with st.sidebar:
-    st.markdown("### Filtros")
+    st.markdown("### 🌿 Filtros")
     tiendas_elegidas = st.multiselect(
         "Tostadurías:",
         options=tiendas_disponibles,
@@ -231,7 +307,7 @@ with st.sidebar:
     )
 
     st.divider()
-    st.markdown("### Sumar tostaduría")
+    st.markdown("### ➕ Sumar tostaduría")
     st.caption("Pega el link de una tienda Shopify para integrarla al instante.")
 
     with st.form("form_agregar_tienda", clear_on_submit=True):
@@ -257,14 +333,14 @@ with st.sidebar:
     st.divider()
     if ultima_fecha:
         st.caption(f"Actualizado: {ultima_fecha}")
-    if st.button("Actualizar precios", use_container_width=True):
+    if st.button("🔄 Actualizar precios", use_container_width=True):
         with st.spinner("Sincronizando tiendas..."):
             actualizar_base_datos(st.session_state["tiendas_extra"])
         st.rerun()
 
 # --- BUSCADOR ---
 busqueda = st.text_input(
-    "Buscar por origen, proceso o molienda:",
+    "🔍 Buscar por origen, proceso o molienda:",
     placeholder="Ej: Colombia, Etiopía, Honey, Grano, Decaf...",
 )
 
@@ -313,7 +389,7 @@ if not df_filtrado.empty:
     st.write("")
 
 # --- PESTAÑAS ---
-tab_catalogo, tab_stats = st.tabs(["Catálogo de granos", "Análisis por tostaduría"])
+tab_catalogo, tab_stats = st.tabs(["☕ Catálogo de granos", "📊 Análisis por tostaduría"])
 
 with tab_catalogo:
     if df_filtrado.empty:
@@ -322,7 +398,6 @@ with tab_catalogo:
         precio_mas_bajo = df_filtrado["precio_kilo"].min()
         filas = list(df_filtrado.iterrows())
 
-        # Grilla limpia de 2 columnas
         for i in range(0, len(filas), 2):
             cols = st.columns(2, gap="medium")
             for j in range(2):
@@ -345,7 +420,7 @@ with tab_catalogo:
                             with c_txt:
                                 if fila["precio_kilo"] == precio_mas_bajo:
                                     st.markdown(
-                                        '<span class="badge-best">Mejor valor / kg</span>',
+                                        '<span class="badge-best">🌿 Mejor valor / kg</span>',
                                         unsafe_allow_html=True,
                                     )
                                 st.markdown(
@@ -360,7 +435,7 @@ with tab_catalogo:
                                 kilo_fmt = f"${int(fila['precio_kilo']):,}".replace(",", ".")
                                 precio_fmt = f"${int(fila['precio']):,}".replace(",", ".")
                                 st.markdown(
-                                    f'<div class="price-kilo">{kilo_fmt} <span style="font-size:0.8rem;font-weight:400;opacity:0.65;">/ kg</span></div>',
+                                    f'<div class="price-kilo">{kilo_fmt} <span style="font-size:0.8rem;font-weight:500;color:#6B5E54;">/ kg</span></div>',
                                     unsafe_allow_html=True,
                                 )
                                 st.markdown(
@@ -388,30 +463,30 @@ with tab_stats:
         fig.patch.set_alpha(0.0)
         ax.set_facecolor("none")
 
-        paleta_editorial = ["#C89D66", "#D97757", "#8A9A86", "#B88B58", "#9E7B66", "#7A8B99"]
+        paleta_artesanal = ["#C45B38", "#4F6F52", "#D49A42", "#8C5A3C", "#789461", "#A6634B"]
         barras = ax.bar(
             resumen["tienda"],
             resumen["promedio"],
-            color=paleta_editorial[: len(resumen)],
+            color=paleta_artesanal[: len(resumen)],
             width=0.42,
         )
 
         ax.set_title(
             "Precio promedio por kilogramo según tostaduría",
-            color="#F4EFEA",
+            color="#241E1A",
             pad=16,
             fontsize=12,
             fontweight="bold",
         )
-        ax.set_ylabel("CLP / kg", color="#F4EFEA", fontsize=9.5)
+        ax.set_ylabel("CLP / kg", color="#241E1A", fontsize=9.5)
         ax.set_ylim(0, resumen["promedio"].max() * 1.22)
-        ax.grid(axis="y", linestyle="--", alpha=0.14, color="#F4EFEA")
+        ax.grid(axis="y", linestyle="--", alpha=0.14, color="#241E1A")
         ax.set_axisbelow(True)
-        ax.tick_params(colors="#F4EFEA", labelsize=9.5)
+        ax.tick_params(colors="#241E1A", labelsize=9.5)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.spines["bottom"].set_color("#332E2A")
-        ax.spines["left"].set_color("#332E2A")
+        ax.spines["bottom"].set_color("#B8ADA1")
+        ax.spines["left"].set_color("#B8ADA1")
 
         for barra in barras:
             altura = barra.get_height()
@@ -421,7 +496,7 @@ with tab_stats:
                 f"${int(round(altura)):,}".replace(",", "."),
                 ha="center",
                 va="bottom",
-                color="#F4EFEA",
+                color="#241E1A",
                 fontsize=9.5,
                 fontweight="bold",
             )
