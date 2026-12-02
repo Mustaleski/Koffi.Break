@@ -5,103 +5,207 @@ import pandas as pd
 import streamlit as st
 from scraper import actualizar_base_datos, agregar_tienda
 
-st.set_page_config(page_title="Koffi Break | Comparador de Café", page_icon="☕", layout="centered")
+st.set_page_config(
+    page_title="Koffi Break | Café de Especialidad",
+    page_icon="☕",
+    layout="wide",
+)
 
-# --- ESTILOS VISUALES PERSONALIZADOS ---
+# --- ESTÉTICA EDITORIAL DARK & COFFEE (INSPIRADA EN BLACK DROP) ---
 st.markdown("""
 <style>
-    .hero-box {
-        background: linear-gradient(135deg, rgba(217, 119, 66, 0.18), rgba(129, 178, 154, 0.12));
-        border: 1px solid rgba(217, 119, 66, 0.35);
-        border-radius: 16px;
-        padding: 1.4rem 1.6rem;
-        margin-bottom: 1.2rem;
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+    /* Fondo principal negro espresso mate y tipografía limpia */
+    .stApp {
+        background-color: #0D0C0B;
+        color: #F4EFEA;
+        font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .hero-title {
-        font-size: 2.1rem;
-        font-weight: 800;
+
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
+
+    .block-container {
+        max-width: 1120px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
+    }
+
+    /* Barra lateral */
+    section[data-testid="stSidebar"] {
+        background-color: #13110F;
+        border-right: 1px solid rgba(244, 239, 234, 0.08);
+    }
+
+    /* Cabecera editorial */
+    .editorial-header {
+        border-bottom: 1px solid rgba(244, 239, 234, 0.12);
+        padding-bottom: 1.5rem;
+        margin-bottom: 1.6rem;
+    }
+    .editorial-kicker {
+        font-size: 0.75rem;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        color: #C89D66;
+        font-weight: 600;
+        margin-bottom: 0.4rem;
+    }
+    .editorial-title {
+        font-family: 'Playfair Display', serif;
+        font-size: 2.8rem;
+        font-weight: 700;
+        color: #F4EFEA;
+        line-height: 1.1;
         margin: 0;
-        letter-spacing: -0.5px;
     }
-    .hero-sub {
-        opacity: 0.85;
-        margin-top: 0.3rem;
+    .editorial-sub {
+        color: rgba(244, 239, 234, 0.68);
+        font-size: 0.98rem;
+        margin-top: 0.55rem;
         margin-bottom: 0;
-        font-size: 1rem;
     }
+
+    /* Tarjetas métricas (KPIs) */
     .kpi-card {
-        background: rgba(255, 255, 255, 0.04);
-        border: 1px solid rgba(217, 119, 66, 0.28);
+        background-color: #151311;
+        border: 1px solid rgba(244, 239, 234, 0.09);
         border-radius: 12px;
-        padding: 0.9rem 1rem;
-        text-align: center;
+        padding: 1.1rem 1.2rem;
+        transition: border-color 0.2s ease;
+    }
+    .kpi-card:hover {
+        border-color: rgba(200, 157, 102, 0.45);
     }
     .kpi-label {
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         text-transform: uppercase;
-        letter-spacing: 0.6px;
-        opacity: 0.75;
-        margin-bottom: 0.2rem;
+        letter-spacing: 1.4px;
+        color: rgba(244, 239, 234, 0.55);
+        margin-bottom: 0.35rem;
     }
     .kpi-value {
-        font-size: 1.45rem;
-        font-weight: 800;
-        color: #E07A5F;
-        margin: 0;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #C89D66;
+        line-height: 1.15;
     }
     .kpi-detail {
-        font-size: 0.78rem;
-        opacity: 0.8;
-        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: rgba(244, 239, 234, 0.72);
+        margin-top: 0.3rem;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
+
+    /* Tarjetas de café en el catálogo */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background-color: #151311;
+        border: 1px solid rgba(244, 239, 234, 0.09) !important;
+        border-radius: 14px !important;
+        padding: 0.35rem;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+        border-color: rgba(200, 157, 102, 0.5) !important;
+        transform: translateY(-2px);
+    }
+
+    .roaster-tag {
+        font-size: 0.72rem;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #C89D66;
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+    }
+    .coffee-name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #F4EFEA;
+        line-height: 1.3;
+        margin-bottom: 0.45rem;
+    }
     .badge-best {
         display: inline-block;
-        background: rgba(129, 178, 154, 0.2);
-        color: #81B29A;
-        border: 1px solid rgba(129, 178, 154, 0.45);
-        font-size: 0.74rem;
+        background: rgba(200, 157, 102, 0.14);
+        color: #E3BA83;
+        border: 1px solid rgba(200, 157, 102, 0.4);
+        font-size: 0.68rem;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
         font-weight: 700;
-        padding: 2px 9px;
-        border-radius: 999px;
-        margin-bottom: 0.35rem;
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-bottom: 0.45rem;
     }
     .price-kilo {
         font-size: 1.25rem;
-        font-weight: 800;
-        color: #E07A5F;
-        margin-bottom: 0.1rem;
+        font-weight: 700;
+        color: #F4EFEA;
+        margin-top: 0.2rem;
+    }
+    .price-bag {
+        font-size: 0.82rem;
+        color: rgba(244, 239, 234, 0.58);
+        margin-bottom: 0.65rem;
+    }
+
+    /* Botones minimalistas */
+    div[data-testid="stLinkButton"] a, .stButton > button {
+        background-color: transparent !important;
+        color: #F4EFEA !important;
+        border: 1px solid rgba(200, 157, 102, 0.45) !important;
+        border-radius: 8px !important;
+        font-size: 0.82rem !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.4px;
+        transition: all 0.2s ease !important;
+    }
+    div[data-testid="stLinkButton"] a:hover, .stButton > button:hover {
+        background-color: #C89D66 !important;
+        color: #0D0C0B !important;
+        border-color: #C89D66 !important;
+    }
+
+    /* Pestañas limpias */
+    button[data-baseweb="tab"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.5px;
     }
 </style>
 """, unsafe_allow_html=True)
 
-# Memoria de sesión para recordar las tiendas que agregue el usuario
+# Memoria de sesión para recordar las tiendas agregadas en vivo
 if "tiendas_extra" not in st.session_state:
     st.session_state["tiendas_extra"] = []
 
-# Si todavía no existe cafes.db, lo crea solo
 if not os.path.exists("cafes.db"):
-    with st.spinner("Descargando cafés por primera vez..."):
+    with st.spinner("Cargando selección de cafés..."):
         actualizar_base_datos(st.session_state["tiendas_extra"])
 
-# --- ENCABEZADO PRINCIPAL ---
+# --- ENCABEZADO EDITORIAL ---
 st.markdown("""
-<div class="hero-box">
-    <p class="hero-title">☕ Koffi Break</p>
-    <p class="hero-sub">Compara el precio real por kilo entre tostadurías de especialidad y suma tus tiendas favoritas.</p>
+<div class="editorial-header">
+    <div class="editorial-kicker">Specialty Coffee Index · Chile</div>
+    <h1 class="editorial-title">Koffi Break.</h1>
+    <p class="editorial-sub">Compara el valor real por kilogramo entre tostadurías de especialidad y descubre tu próximo grano.</p>
 </div>
 """, unsafe_allow_html=True)
 
-# 1. Leemos toda la tabla directo a un DataFrame de Pandas
+# Lectura desde SQLite con Pandas
 conexion = sqlite3.connect("cafes.db")
 df = pd.read_sql_query("SELECT * FROM cafes", conexion)
 conexion.close()
 
 ultima_fecha = df["fecha"].max() if not df.empty else None
 
-# Filtramos disponibles con peso válido y calculamos el precio por kilo en Pandas
 df = df[(df["disponible"] == 1) & (df["gramos"] > 0)].copy()
 df["precio_kilo"] = (df["precio"] * 1000 / df["gramos"]).round().astype(int)
 
@@ -112,14 +216,14 @@ techo_slider = max(80000, ((max_real // 10000) + 1) * 10000)
 
 # --- BARRA LATERAL ---
 with st.sidebar:
-    st.header("🎛️ Filtros")
+    st.markdown("### Filtros")
     tiendas_elegidas = st.multiselect(
-        "Tiendas a comparar:",
+        "Tostadurías:",
         options=tiendas_disponibles,
         default=tiendas_disponibles,
     )
     precio_max = st.slider(
-        "Precio máximo por kilo ($ CLP):",
+        "Tope por kilogramo ($ CLP):",
         min_value=15000,
         max_value=techo_slider,
         value=techo_slider,
@@ -127,19 +231,19 @@ with st.sidebar:
     )
 
     st.divider()
-    st.subheader("➕ Agregar tostaduría")
-    st.caption("Pega el link de cualquier tienda de café que use Shopify para compararla al tiro.")
+    st.markdown("### Sumar tostaduría")
+    st.caption("Pega el link de una tienda Shopify para integrarla al instante.")
 
     with st.form("form_agregar_tienda", clear_on_submit=True):
-        url_nueva = st.text_input("Link de la tienda:", placeholder="https://tostaduria.cl")
-        nombre_nuevo = st.text_input("Nombre (opcional):", placeholder="Ej: We Are Four")
-        enviar = st.form_submit_button("Agregar al comparador")
+        url_nueva = st.text_input("Enlace web:", placeholder="https://tostaduria.cl")
+        nombre_nuevo = st.text_input("Nombre (opcional):", placeholder="Ej: Black Drop")
+        enviar = st.form_submit_button("Agregar al catálogo", use_container_width=True)
 
         if enviar:
             if not url_nueva.strip():
                 st.warning("Pega primero el enlace de la tienda.")
             else:
-                with st.spinner("Revisando catálogo de la tienda..."):
+                with st.spinner("Leyendo catálogo..."):
                     ok, mensaje, nombre_guardado = agregar_tienda(nombre_nuevo, url_nueva)
                 if ok:
                     st.session_state["tiendas_extra"].append(
@@ -152,99 +256,122 @@ with st.sidebar:
 
     st.divider()
     if ultima_fecha:
-        st.caption(f"🕒 Última actualización: {ultima_fecha}")
-    if st.button("🔄 Actualizar precios ahora"):
-        with st.spinner("Actualizando tiendas..."):
+        st.caption(f"Actualizado: {ultima_fecha}")
+    if st.button("Actualizar precios", use_container_width=True):
+        with st.spinner("Sincronizando tiendas..."):
             actualizar_base_datos(st.session_state["tiendas_extra"])
         st.rerun()
 
-# --- BUSCADOR PRINCIPAL ---
-busqueda = st.text_input("🔍 Buscar café (ej: grano, molido, colombia, etiopía, decaf):", "")
+# --- BUSCADOR ---
+busqueda = st.text_input(
+    "Buscar por origen, proceso o molienda:",
+    placeholder="Ej: Colombia, Etiopía, Honey, Grano, Decaf...",
+)
 
 if not tiendas_elegidas:
-    st.info("Selecciona al menos una tienda en la barra lateral para ver cafés.")
+    st.info("Selecciona al menos una tostaduría en el menú lateral.")
     st.stop()
 
-# Filtramos y ordenamos del más barato al más caro por kilo
 df_filtrado = df[
     (df["tienda"].isin(tiendas_elegidas))
     & (df["precio_kilo"] <= precio_max)
     & (df["nombre"].str.contains(busqueda, case=False, na=False, regex=False))
 ].sort_values("precio_kilo", ascending=True)
 
-# --- TARJETAS DE RESUMEN (KPIs) ---
+# --- MÉTRICAS SUPERIORES ---
 if not df_filtrado.empty:
     mejor_fila = df_filtrado.iloc[0]
     mejor_kilo_fmt = f"${int(mejor_fila['precio_kilo']):,}".replace(",", ".")
     prom_kilo_fmt = f"${int(round(df_filtrado['precio_kilo'].mean())):,}".replace(",", ".")
 
-    c1, c2, c3 = st.columns(3)
+    c1, c2, c3 = st.columns(3, gap="medium")
     with c1:
         st.markdown(f"""
         <div class="kpi-card">
-            <div class="kpi-label">🏆 Más barato / kg</div>
+            <div class="kpi-label">Mejor valor / kg</div>
             <div class="kpi-value">{mejor_kilo_fmt}</div>
-            <div class="kpi-detail">{mejor_fila['tienda']}</div>
+            <div class="kpi-detail">{mejor_fila['tienda']} · {mejor_fila['nombre']}</div>
         </div>
         """, unsafe_allow_html=True)
     with c2:
         st.markdown(f"""
         <div class="kpi-card">
-            <div class="kpi-label">📊 Promedio / kg</div>
+            <div class="kpi-label">Promedio mercado / kg</div>
             <div class="kpi-value">{prom_kilo_fmt}</div>
-            <div class="kpi-detail">En {len(tiendas_elegidas)} tienda(s)</div>
+            <div class="kpi-detail">Entre {len(tiendas_elegidas)} tostaduría(s)</div>
         </div>
         """, unsafe_allow_html=True)
     with c3:
         st.markdown(f"""
         <div class="kpi-card">
-            <div class="kpi-label">☕ En stock</div>
+            <div class="kpi-label">Granos disponibles</div>
             <div class="kpi-value">{len(df_filtrado)}</div>
-            <div class="kpi-detail">Opciones filtradas</div>
+            <div class="kpi-detail">Ordenados de menor a mayor valor/kg</div>
         </div>
         """, unsafe_allow_html=True)
 
     st.write("")
 
-# --- DOS PESTAÑAS: CATÁLOGO Y COMPARACIÓN ---
-tab_catalogo, tab_stats = st.tabs(["☕ Catálogo", "📊 Comparación entre tiendas"])
+# --- PESTAÑAS ---
+tab_catalogo, tab_stats = st.tabs(["Catálogo de granos", "Análisis por tostaduría"])
 
 with tab_catalogo:
     if df_filtrado.empty:
-        st.info("No se encontraron cafés con los filtros actuales.")
+        st.info("No hay cafés que coincidan con tu búsqueda actual.")
     else:
         precio_mas_bajo = df_filtrado["precio_kilo"].min()
+        filas = list(df_filtrado.iterrows())
 
-        for _, fila in df_filtrado.iterrows():
-            with st.container(border=True):
-                col_img, col_info, col_precio = st.columns([1.2, 3, 1.6])
+        # Grilla limpia de 2 columnas
+        for i in range(0, len(filas), 2):
+            cols = st.columns(2, gap="medium")
+            for j in range(2):
+                if i + j < len(filas):
+                    _, fila = filas[i + j]
+                    with cols[j]:
+                        with st.container(border=True):
+                            c_img, c_txt = st.columns([1, 1.45], gap="medium")
 
-                with col_img:
-                    img_url = str(fila["imagen"] or "").strip()
-                    if img_url.startswith("//"):
-                        img_url = "https:" + img_url
+                            with c_img:
+                                img_url = str(fila["imagen"] or "").strip()
+                                if img_url.startswith("//"):
+                                    img_url = "https:" + img_url
 
-                    if img_url.startswith("http"):
-                        st.image(img_url, width=110)
-                    else:
-                        st.markdown("## ☕")
+                                if img_url.startswith("http"):
+                                    st.image(img_url, use_container_width=True)
+                                else:
+                                    st.markdown("## ☕")
 
-                with col_info:
-                    if fila["precio_kilo"] == precio_mas_bajo:
-                        st.markdown('<span class="badge-best">🏆 Mejor precio por kilo</span>', unsafe_allow_html=True)
-                    st.markdown(f"**{fila['nombre']}**")
-                    st.caption(f"🏪 {fila['tienda']}  ·  ⚖️ {fila['gramos']} g")
-                    st.link_button("Ver en tienda ↗", fila["url"])
+                            with c_txt:
+                                if fila["precio_kilo"] == precio_mas_bajo:
+                                    st.markdown(
+                                        '<span class="badge-best">Mejor valor / kg</span>',
+                                        unsafe_allow_html=True,
+                                    )
+                                st.markdown(
+                                    f'<div class="roaster-tag">{fila["tienda"]} · {fila["gramos"]}G</div>',
+                                    unsafe_allow_html=True,
+                                )
+                                st.markdown(
+                                    f'<div class="coffee-name">{fila["nombre"]}</div>',
+                                    unsafe_allow_html=True,
+                                )
 
-                with col_precio:
-                    kilo_fmt = f"${int(fila['precio_kilo']):,}".replace(",", ".")
-                    precio_fmt = f"${int(fila['precio']):,}".replace(",", ".")
-                    st.markdown(f'<div class="price-kilo">{kilo_fmt} / kg</div>', unsafe_allow_html=True)
-                    st.caption(f"Bolsa: {precio_fmt}")
+                                kilo_fmt = f"${int(fila['precio_kilo']):,}".replace(",", ".")
+                                precio_fmt = f"${int(fila['precio']):,}".replace(",", ".")
+                                st.markdown(
+                                    f'<div class="price-kilo">{kilo_fmt} <span style="font-size:0.8rem;font-weight:400;opacity:0.65;">/ kg</span></div>',
+                                    unsafe_allow_html=True,
+                                )
+                                st.markdown(
+                                    f'<div class="price-bag">Bolsa {fila["gramos"]}g: {precio_fmt}</div>',
+                                    unsafe_allow_html=True,
+                                )
+                                st.link_button("Ver en tienda ↗", fila["url"], use_container_width=True)
 
 with tab_stats:
     if df_filtrado.empty:
-        st.info("No hay cafés con los filtros actuales para comparar.")
+        st.info("No hay datos suficientes para comparar con los filtros actuales.")
     else:
         resumen = (
             df_filtrado.groupby("tienda", as_index=False)
@@ -257,28 +384,34 @@ with tab_stats:
             .sort_values("promedio", ascending=True)
         )
 
-        fig, ax = plt.subplots(figsize=(7, 3.8))
+        fig, ax = plt.subplots(figsize=(8, 3.8))
         fig.patch.set_alpha(0.0)
         ax.set_facecolor("none")
 
-        colores = ["#E07A5F", "#81B29A", "#F2CC8F", "#6C91BF", "#B5838D", "#E5989B"]
+        paleta_editorial = ["#C89D66", "#D97757", "#8A9A86", "#B88B58", "#9E7B66", "#7A8B99"]
         barras = ax.bar(
             resumen["tienda"],
             resumen["promedio"],
-            color=colores[: len(resumen)],
-            width=0.48,
+            color=paleta_editorial[: len(resumen)],
+            width=0.42,
         )
 
-        ax.set_title("Precio promedio por kilo según tostaduría", color="white", pad=14, fontweight="bold")
-        ax.set_ylabel("CLP / kg", color="white")
-        ax.set_ylim(0, resumen["promedio"].max() * 1.2)
-        ax.grid(axis="y", linestyle="--", alpha=0.2, color="white")
+        ax.set_title(
+            "Precio promedio por kilogramo según tostaduría",
+            color="#F4EFEA",
+            pad=16,
+            fontsize=12,
+            fontweight="bold",
+        )
+        ax.set_ylabel("CLP / kg", color="#F4EFEA", fontsize=9.5)
+        ax.set_ylim(0, resumen["promedio"].max() * 1.22)
+        ax.grid(axis="y", linestyle="--", alpha=0.14, color="#F4EFEA")
         ax.set_axisbelow(True)
-        ax.tick_params(colors="white")
+        ax.tick_params(colors="#F4EFEA", labelsize=9.5)
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.spines["bottom"].set_color("#666666")
-        ax.spines["left"].set_color("#666666")
+        ax.spines["bottom"].set_color("#332E2A")
+        ax.spines["left"].set_color("#332E2A")
 
         for barra in barras:
             altura = barra.get_height()
@@ -288,24 +421,25 @@ with tab_stats:
                 f"${int(round(altura)):,}".replace(",", "."),
                 ha="center",
                 va="bottom",
-                color="white",
+                color="#F4EFEA",
+                fontsize=9.5,
                 fontweight="bold",
             )
 
         st.pyplot(fig)
         plt.close(fig)
 
-        st.subheader("Resumen por tostaduría")
+        st.markdown("#### Resumen comparativo")
         tabla_mostrar = resumen.copy()
         for col in ["minimo", "promedio", "maximo"]:
             tabla_mostrar[col] = tabla_mostrar[col].map(
                 lambda x: f"${int(round(x)):,}".replace(",", ".")
             )
         tabla_mostrar.columns = [
-            "Tienda",
-            "Cafés",
+            "Tostaduría",
+            "Variedades",
             "Más barato / kg",
             "Promedio / kg",
             "Más caro / kg",
         ]
-        st.dataframe(tabla_mostrar, hide_index=True)
+        st.dataframe(tabla_mostrar, hide_index=True, use_container_width=True)
