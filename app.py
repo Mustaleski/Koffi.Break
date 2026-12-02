@@ -1,3 +1,4 @@
+import base64
 import os
 import sqlite3
 import matplotlib.pyplot as plt
@@ -5,9 +6,30 @@ import pandas as pd
 import streamlit as st
 from scraper import actualizar_base_datos, agregar_tienda
 
+
+def buscar_archivo_logo():
+    for nombre in ["logo.png", "logo.jpg", "logo.jpeg"]:
+        if os.path.exists(nombre):
+            return nombre
+    return None
+
+
+def cargar_logo_data_uri(ruta):
+    if not ruta:
+        return ""
+    ext = ruta.rsplit(".", 1)[-1].lower()
+    mime = "image/png" if ext == "png" else "image/jpeg"
+    with open(ruta, "rb") as f:
+        codificado = base64.b64encode(f.read()).decode("utf-8")
+    return f"data:{mime};base64,{codificado}"
+
+
+RUTA_LOGO = buscar_archivo_logo()
+LOGO_URI = cargar_logo_data_uri(RUTA_LOGO)
+
 st.set_page_config(
     page_title="Koffi Break | Café de Especialidad",
-    page_icon="☕",
+    page_icon=RUTA_LOGO if RUTA_LOGO else "☕",
     layout="wide",
 )
 
@@ -59,13 +81,45 @@ st.markdown("""
         color: #FCF9F4 !important;
     }
 
-    /* Cabecera orgánica */
+    /* Cabecera orgánica con logo integrado */
     .editorial-header {
         background: linear-gradient(135deg, #FCF9F4 0%, #F1E9DC 100%);
         border: 1px solid rgba(36, 30, 26, 0.1);
         border-radius: 18px;
-        padding: 1.8rem 2rem;
+        padding: 1.6rem 2rem;
         margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        flex-wrap: wrap;
+    }
+    .brand-logo {
+        width: 96px;
+        height: 96px;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+        flex-shrink: 0;
+    }
+    .sidebar-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        margin-bottom: 0.8rem;
+        padding-bottom: 0.8rem;
+        border-bottom: 1px solid rgba(36, 30, 26, 0.1);
+    }
+    .sidebar-logo {
+        width: 44px;
+        height: 44px;
+        object-fit: contain;
+        mix-blend-mode: multiply;
+    }
+    .sidebar-brand-name {
+        font-family: 'Fraunces', serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #241E1A;
+        line-height: 1.1;
     }
     .editorial-kicker {
         display: inline-block;
@@ -77,11 +131,11 @@ st.markdown("""
         padding: 4px 10px;
         border-radius: 999px;
         font-weight: 700;
-        margin-bottom: 0.7rem;
+        margin-bottom: 0.55rem;
     }
     .editorial-title {
         font-family: 'Fraunces', serif;
-        font-size: 2.75rem;
+        font-size: 2.7rem;
         font-weight: 700;
         color: #241E1A !important;
         line-height: 1.08;
@@ -89,8 +143,8 @@ st.markdown("""
     }
     .editorial-sub {
         color: #5C5047 !important;
-        font-size: 1rem;
-        margin-top: 0.55rem;
+        font-size: 0.98rem;
+        margin-top: 0.45rem;
         margin-bottom: 0;
     }
 
@@ -249,16 +303,20 @@ if not os.path.exists("cafes.db"):
     with st.spinner("Cargando selección de cafés..."):
         actualizar_base_datos(st.session_state["tiendas_extra"])
 
-# --- ENCABEZADO ARTESANAL ---
-st.markdown("""
+# --- ENCABEZADO ARTESANAL CON LOGO ---
+img_header_html = f'<img src="{LOGO_URI}" class="brand-logo" alt="Koffi Break logo" />' if LOGO_URI else ""
+st.markdown(f"""
 <div class="editorial-header">
-    <div class="editorial-kicker">☕ Café de Especialidad · Chile</div>
-    <h1 class="editorial-title">Koffi Break</h1>
-    <p class="editorial-sub">Compara el valor real por kilogramo y por taza entre tostadurías independientes, y suma tus tiendas favoritas al instante.</p>
+    {img_header_html}
+    <div style="flex: 1; min-width: 240px;">
+        <div class="editorial-kicker">☕ Café de Especialidad · Chile</div>
+        <h1 class="editorial-title">Koffi Break</h1>
+        <p class="editorial-sub">Compara el valor real por kilogramo y por taza entre tostadurías independientes, y suma tus tiendas favoritas al instante.</p>
+    </div>
 </div>
 """, unsafe_allow_html=True)
 
-# --- MINI TUTORIAL EN PANTALLA PRINCIPAL (VISIBLE EN CELULAR Y PC) ---
+# --- MINI TUTORIAL EN PANTALLA PRINCIPAL ---
 with st.expander("📖 ¿Cómo sumar tu tostaduría favorita para compararla?"):
     col_t1, col_t2, col_t3 = st.columns(3, gap="medium")
     with col_t1:
@@ -291,6 +349,14 @@ techo_slider = max(80000, ((max_real // 10000) + 1) * 10000)
 
 # --- BARRA LATERAL ---
 with st.sidebar:
+    if LOGO_URI:
+        st.markdown(f"""
+        <div class="sidebar-brand">
+            <img src="{LOGO_URI}" class="sidebar-logo" alt="Logo" />
+            <div class="sidebar-brand-name">Koffi Break</div>
+        </div>
+        """, unsafe_allow_html=True)
+
     st.markdown("### 🌿 Filtros")
     tiendas_elegidas = st.multiselect(
         "Tostadurías:",
